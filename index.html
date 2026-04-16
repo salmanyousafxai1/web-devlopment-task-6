@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Recipe Finder</title>
+
+<style>
+
+/* ====== BASIC PAGE STYLE ====== */
+body{
+font-family: Arial, sans-serif;
+margin:0;
+background:#f4f4f4;
+}
+
+/* ====== HEADER ====== */
+header{
+background:#ff7043;
+color:white;
+padding:15px;
+text-align:center;
+}
+
+/* ====== NAVIGATION ====== */
+nav{
+background:#333;
+padding:10px;
+text-align:center;
+}
+
+nav a{
+color:white;
+margin:15px;
+text-decoration:none;
+font-weight:bold;
+}
+
+/* ====== SECTIONS ====== */
+section{
+padding:20px;
+}
+
+/* ====== RECIPE CARD ====== */
+.recipe{
+background:white;
+border:1px solid #ddd;
+padding:15px;
+margin:10px 0;
+transition:0.3s;
+}
+
+.recipe:hover{
+background:#f9f9f9;
+transform:scale(1.02);
+}
+
+/* ====== BUTTON STYLE ====== */
+button{
+padding:6px 12px;
+margin-top:5px;
+cursor:pointer;
+}
+
+/* ====== COLLAPSIBLE TEXT ====== */
+.instructions{
+display:none;
+color:#333;
+margin-top:5px;
+}
+
+/* ====== FAVORITES STYLE ====== */
+#favoritesList .recipe{
+background:#fff3e0;
+}
+
+/* ====== FOOTER ====== */
+footer{
+background:#222;
+color:white;
+text-align:center;
+padding:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+<h1>🍲 Interactive Recipe Finder</h1>
+<p>Find recipes by ingredient or category</p>
+</header>
+
+<!-- ================= NAV ================= -->
+<nav>
+<a href="#">Home</a>
+<a href="#">Recipes</a>
+<a href="#">Favorites</a>
+</nav>
+
+<!-- ================= SEARCH PANEL ================= -->
+<section>
+
+<h2>Search Recipes</h2>
+
+<input type="text" id="ingredientInput" placeholder="Enter ingredient">
+
+<select id="categorySelect">
+<option value="">Select Category</option>
+<option value="Breakfast">Breakfast</option>
+<option value="Lunch">Lunch</option>
+<option value="Dessert">Dessert</option>
+</select>
+
+<button id="searchBtn">Search</button>
+
+</section>
+
+<!-- ================= RECIPE RESULTS ================= -->
+<section>
+
+<h2>Recipe Results</h2>
+<div id="recipeResults"></div>
+
+</section>
+
+<!-- ================= FAVORITES ================= -->
+<section>
+
+<h2>Favorites</h2>
+<div id="favoritesList"></div>
+
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+<p>© 2026 Recipe Finder | Contact: recipe@email.com</p>
+</footer>
+
+<script>
+
+/* ================= RECIPE DATA ================= */
+
+const recipes = [
+
+{
+name:"Pancakes",
+category:"Breakfast",
+ingredients:["flour","milk","egg"],
+instructions:"Mix flour, milk and eggs. Cook on a pan until golden brown."
+},
+
+{
+name:"Chicken Sandwich",
+category:"Lunch",
+ingredients:["bread","chicken","mayonnaise"],
+instructions:"Place cooked chicken between bread slices and add mayonnaise."
+},
+
+{
+name:"Chocolate Cake",
+category:"Dessert",
+ingredients:["flour","cocoa","sugar","egg"],
+instructions:"Mix ingredients and bake in oven at 180°C for 30 minutes."
+}
+
+];
+
+
+/* ================= VARIABLES ================= */
+
+let favorites = [];
+
+const searchBtn = document.getElementById("searchBtn");
+const resultsDiv = document.getElementById("recipeResults");
+const favDiv = document.getElementById("favoritesList");
+
+
+/* ================= SEARCH FUNCTION ================= */
+
+searchBtn.addEventListener("click", function(){
+
+const ingredient =
+document.getElementById("ingredientInput").value.toLowerCase();
+
+const category =
+document.getElementById("categorySelect").value;
+
+if(ingredient === "" && category === "")
+{
+alert("Please enter ingredient or select category");
+return;
+}
+
+resultsDiv.innerHTML = "";
+
+let found = false;
+
+
+/* Loop through recipes */
+
+recipes.forEach(function(recipe){
+
+const ingredientMatch =
+recipe.ingredients.includes(ingredient);
+
+const categoryMatch =
+recipe.category === category;
+
+if(ingredientMatch || categoryMatch){
+
+found = true;
+displayRecipe(recipe);
+
+}
+
+});
+
+
+if(!found)
+{
+resultsDiv.innerHTML =
+"<p>No recipes found. Try another search.</p>";
+}
+
+});
+
+
+/* ================= DISPLAY RECIPES ================= */
+
+function displayRecipe(recipe){
+
+const div = document.createElement("div");
+div.className = "recipe";
+
+div.innerHTML = `
+<h3>${recipe.name}</h3>
+<p><b>Category:</b> ${recipe.category}</p>
+
+<button class="favBtn">Add to Favorites</button>
+<button class="showBtn">Show Instructions</button>
+
+<p class="instructions">${recipe.instructions}</p>
+`;
+
+resultsDiv.appendChild(div);
+
+
+/* ===== ADD TO FAVORITES ===== */
+
+const favBtn = div.querySelector(".favBtn");
+
+favBtn.addEventListener("click", function(){
+
+if(favorites.includes(recipe.name))
+{
+alert("Recipe already added to favorites");
+return;
+}
+
+favorites.push(recipe.name);
+addFavorite(recipe);
+
+});
+
+
+/* ===== SHOW INSTRUCTIONS ===== */
+
+const showBtn = div.querySelector(".showBtn");
+
+showBtn.addEventListener("click", function(){
+
+const inst = div.querySelector(".instructions");
+
+if(inst.style.display === "none" || inst.style.display === "")
+{
+inst.style.display = "block";
+}
+else
+{
+inst.style.display = "none";
+}
+
+});
+
+}
+
+
+/* ================= ADD FAVORITE ================= */
+
+function addFavorite(recipe){
+
+const div = document.createElement("div");
+div.className = "recipe";
+
+div.innerHTML = `
+<h4>${recipe.name}</h4>
+<button class="removeBtn">Remove</button>
+`;
+
+favDiv.appendChild(div);
+
+
+/* ===== REMOVE FAVORITE ===== */
+
+const removeBtn = div.querySelector(".removeBtn");
+
+removeBtn.addEventListener("click", function(){
+
+favDiv.removeChild(div);
+
+favorites = favorites.filter(function(name){
+
+return name !== recipe.name;
+
+});
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
